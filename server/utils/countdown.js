@@ -171,7 +171,7 @@ function calculateCountdown({
     }
   }
 
-  const weeksLeft = Math.ceil(daysLeft / 7);
+  const weeksLeft = Math.round((daysLeft / 7) * 10) / 10;
   const weeksCompleted = Math.floor(daysCompleted / 7);
 
   return {

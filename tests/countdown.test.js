@@ -84,7 +84,7 @@ describe('Countdown utility (Africa/Lagos calendar dates)', () => {
     expect(result.daysCompleted).toBe(0);
     expect(result.weeksCompleted).toBe(0);
     expect(result.daysLeft).toBe(total);
-    expect(result.weeksLeft).toBe(Math.ceil(total / 7));
+    expect(result.weeksLeft).toBe(Math.round((total / 7) * 10) / 10);
     expect(result.percentComplete).toBe(0);
 
     // Singular "1 day" check
@@ -119,7 +119,7 @@ describe('Countdown utility (Africa/Lagos calendar dates)', () => {
     expect(result.daysCompleted).toBe(55); // Nov 4 -> Dec 29
     expect(result.weeksCompleted).toBe(7); // floor(55 / 7)
     expect(result.daysLeft).toBe(246); // 301 - 55
-    expect(result.weeksLeft).toBe(36); // ceil(246 / 7) = 35.14 -> 36
+    expect(result.weeksLeft).toBe(35.1); // round(246 / 7 * 10) / 10 = 35.1
     expect(result.percentComplete).toBe(18.3); // round(55/301 * 1000)/10
     expect(result.status).toBe('active');
   });
