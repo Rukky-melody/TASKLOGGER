@@ -1,0 +1,19 @@
+{
+  "name": "PPA Tracker",
+  "short_name": "PPA Tracker",
+  "description": "Private daily clinical report logger and NYSC service countdown dashboard.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#FAFCFE",
+  "theme_color": "#CBE6FA",
+  "icons": [
+    {
+      "src": "/icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

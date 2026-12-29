@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#CBE6FA">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="/icons/icon.svg">
+  <title>Dashboard — PPA Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to dashboard</a>
+
+  <aside id="offline-banner" class="offline-banner" role="status" aria-live="polite" hidden>
+    You’re offline. Typed changes stay on this device and shift notes will sync automatically when you reconnect.
+  </aside>
+
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="/">
+        <span class="brand-mark" aria-hidden="true">P</span>
+        <span class="brand-text">
+          <span class="brand-title">PPA Tracker</span>
+          <span id="brand-ppa" class="brand-sub">NYSC Clinical Log</span>
+        </span>
+      </a>
+
+      <div class="user-menu-wrap">
+        <button
+          id="user-menu-btn"
+          class="user-menu-btn"
+          type="button"
+          aria-haspopup="menu"
+          aria-expanded="false"
+          aria-controls="user-dropdown"
+        >
+          <span id="user-avatar" class="user-avatar" aria-hidden="true">--</span>
+          <span id="user-menu-name" class="user-menu-name">Account</span>
+        </button>
+
+        <div id="user-dropdown" class="user-dropdown" role="menu" hidden>
+          <div class="user-dropdown-header">
+            <p id="dropdown-name" class="user-dropdown-name">—</p>
+            <p id="dropdown-email" class="user-dropdown-email">—</p>
+          </div>
+          <button id="menu-edit-dates" class="dropdown-item" type="button" role="menuitem">
+            Edit Service Dates
+          </button>
+          <button id="menu-customise-options" class="dropdown-item" type="button" role="menuitem">
+            Customise Lab &amp; Scan Options
+          </button>
+          <button id="menu-settings" class="dropdown-item" type="button" role="menuitem">
+            Settings
+          </button>
+          <button id="menu-logout" class="dropdown-item danger" type="button" role="menuitem">
+            Log Out
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="page-main">
+    <div class="container stack">
+      <!-- Short privacy note on first login -->
+      <aside id="privacy-banner" class="privacy-banner" aria-label="Privacy reminder" hidden>
+        <p>
+          <strong>Privacy reminder:</strong> Avoid full patient names. Use initials or your lab case number only. All entries are private to your account.
+        </p>
+        <button id="dismiss-privacy-btn" class="btn btn-secondary" type="button">Got it</button>
+      </aside>
+
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Service Overview</h1>
+          <p id="today-label" class="page-subtitle">Africa/Lagos calendar</p>
+        </div>
+      </div>
+
+      <!-- Featured Service Countdown Banner -->
+      <section id="countdown-banner" class="countdown-banner countdown-loading" aria-labelledby="countdown-heading">
+        <div class="countdown-top">
+          <div>
+            <p id="countdown-heading" class="countdown-eyebrow">NYSC Service Countdown</p>
+            <p id="countdown-status" class="countdown-status">Loading your service timeline...</p>
+          </div>
+          <button id="edit-dates-btn" class="btn btn-on-dark" type="button">Edit Dates</button>
+        </div>
+
+        <div class="countdown-body">
+          <div class="countdown-hero">
+            <span id="cd-weeks-left" class="countdown-hero-number">—</span>
+            <div class="countdown-hero-label">
+              <span class="countdown-hero-unit">Weeks Left</span>
+              <span class="countdown-hero-sub">Rounded up to POP</span>
+            </div>
+          </div>
+
+          <div class="stack">
+            <div class="countdown-metrics" role="list" aria-label="Service timeline metrics">
+              <div class="countdown-stat" role="listitem">
+                <span id="cd-days-left" class="countdown-stat-value">—</span>
+                <span class="countdown-stat-label">Days Left</span>
+              </div>
+              <div class="countdown-stat" role="listitem">
+                <span id="cd-weeks-completed" class="countdown-stat-value">—</span>
+                <span class="countdown-stat-label">Weeks Completed</span>
+              </div>
+              <div class="countdown-stat" role="listitem">
+                <span id="cd-days-completed" class="countdown-stat-value">—</span>
+                <span class="countdown-stat-label">Days Completed</span>
+              </div>
+              <div class="countdown-stat" role="listitem">
+                <span id="cd-percent" class="countdown-stat-value">—</span>
+                <span class="countdown-stat-label">Complete</span>
+              </div>
+            </div>
+
+            <div class="countdown-progress-wrap">
+              <div class="countdown-progress-meta">
+                <span>Progress from Start Date</span>
+                <span id="cd-progress-text">—</span>
+              </div>
+              <div
+                id="cd-progressbar"
+                class="countdown-progress-track"
+                role="progressbar"
+                aria-label="Service completion percentage"
+                aria-valuemin="0"
+                aria-valuemax="100"
+                aria-valuenow="0"
+              >
+                <div id="cd-progress-fill" class="countdown-progress-fill"></div>
+              </div>
+            </div>
+
+            <div class="countdown-dates-row">
+              <span>Start: <strong id="cd-start-date">—</strong></span>
+              <span>Resumption: <strong id="cd-resumption-date">—</strong></span>
+              <span>End (POP): <strong id="cd-end-date">—</strong></span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Stats Strip (2x2 KPI grid mobile, 4 across desktop + scrollable category pills) -->
+      <section class="stats-section" aria-label="Logging statistics">
+        <div class="kpi-grid">
+          <button type="button" class="kpi-card" data-kpi-filter="today">
+            <span id="kpi-today" class="kpi-value">0</span>
+            <span class="kpi-label">Logged Today</span>
+          </button>
+          <button type="button" class="kpi-card" data-kpi-filter="all">
+            <span id="kpi-total" class="kpi-value">0</span>
+            <span class="kpi-label">Total Logged</span>
+          </button>
+          <button type="button" class="kpi-card" data-kpi-filter="pending">
+            <span id="kpi-pending" class="kpi-value">0</span>
+            <span class="kpi-label">Pending / Drafted</span>
+          </button>
+          <button type="button" class="kpi-card" data-kpi-filter="completed">
+            <span id="kpi-signed" class="kpi-value">0</span>
+            <span class="kpi-label">Signed / Printed</span>
+          </button>
+        </div>
+
+        <div class="category-pills-wrap">
+          <div class="category-pills" role="group" aria-label="Filter by result type">
+            <button type="button" class="cat-pill" data-type-pill="Laboratory" aria-pressed="false">
+              <span>Laboratory</span>
+              <span class="cat-pill-count" data-type-count="Laboratory">0</span>
+            </button>
+            <button type="button" class="cat-pill" data-type-pill="Upper GI" aria-pressed="false">
+              <span>Upper GI</span>
+              <span class="cat-pill-count" data-type-count="Upper GI">0</span>
+            </button>
+            <button type="button" class="cat-pill" data-type-pill="Lower GI" aria-pressed="false">
+              <span>Lower GI</span>
+              <span class="cat-pill-count" data-type-count="Lower GI">0</span>
+            </button>
+            <button type="button" class="cat-pill" data-type-pill="Histology" aria-pressed="false">
+              <span>Histology</span>
+              <span class="cat-pill-count" data-type-count="Histology">0</span>
+            </button>
+            <button type="button" class="cat-pill" data-type-pill="Cytology" aria-pressed="false">
+              <span>Cytology</span>
+              <span class="cat-pill-count" data-type-count="Cytology">0</span>
+            </button>
+            <button type="button" class="cat-pill" data-type-pill="Scan" aria-pressed="false">
+              <span>Scan</span>
+              <span class="cat-pill-count" data-type-count="Scan">0</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Quick Logger (inline card on tablet/desktop, bottom sheet on mobile via FAB) -->
+      <div id="logger-host" class="logger-host" role="region" aria-labelledby="logger-heading">
+        <section class="logger-card" aria-labelledby="logger-heading">
+          <div class="modal-handle" aria-hidden="true"></div>
+          <div class="logger-header">
+            <h2 id="logger-heading">Quick Log Result</h2>
+            <button id="logger-close-btn" class="icon-btn logger-close-btn" type="button" aria-label="Close logger">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                <path d="M18 6 6 18M6 6l12 12"/>
+              </svg>
+            </button>
+          </div>
+
+          <form id="logger-form" class="logger-form" novalidate>
+            <div id="logger-alert" class="form-alert" role="alert" hidden></div>
+
+            <div class="logger-grid">
+              <div class="field">
+                <label for="log-patient">Patient initials or case ID</label>
+                <input
+                  id="log-patient"
+                  class="input"
+                  name="patientName"
+                  type="text"
+                  maxlength="80"
+                  autocomplete="off"
+                  enterkeyhint="next"
+                  placeholder="e.g. A.O. or LAB-2026-042"
+                  required
+                >
+                <p class="field-hint">Avoid full names. Use initials or your lab number.</p>
+                <p class="field-error" data-error-for="patientName"></p>
+              </div>
+
+              <div class="field">
+                <span id="log-type-label" class="field-label">Result Type</span>
+                <input type="hidden" name="resultType" id="log-type-input" value="Laboratory">
+                <div class="type-pills-group" role="group" aria-labelledby="log-type-label">
+                  <button type="button" class="type-choice" data-log-type="Laboratory" aria-pressed="true">Laboratory</button>
+                  <button type="button" class="type-choice" data-log-type="Upper GI" aria-pressed="false">Upper GI</button>
+                  <button type="button" class="type-choice" data-log-type="Lower GI" aria-pressed="false">Lower GI</button>
+                  <button type="button" class="type-choice" data-log-type="Histology" aria-pressed="false">Histology</button>
+                  <button type="button" class="type-choice" data-log-type="Cytology" aria-pressed="false">Cytology</button>
+                  <button type="button" class="type-choice" data-log-type="Scan" aria-pressed="false">Scan</button>
+                </div>
+                <p class="field-error" data-error-for="resultType"></p>
+              </div>
+
+              <!-- Dynamic category-specific fields -->
+              <div id="logger-details-gi" class="detail-fields cols-4 logger-row-full" hidden>
+                <div class="field">
+                  <label for="log-sn">S/N</label>
+                  <input id="log-sn" class="input" type="text" maxlength="40" placeholder="e.g. 014">
+                </div>
+                <div class="field">
+                  <label for="log-gi-age">Age</label>
+                  <input id="log-gi-age" class="input" type="text" maxlength="20" inputmode="text" placeholder="e.g. 42">
+                </div>
+                <div class="field">
+                  <label for="log-gi-sex">Sex</label>
+                  <select id="log-gi-sex" class="input select">
+                    <option value="">Select</option>
+                    <option value="Male">Male</option>
+                    <option value="Female">Female</option>
+                    <option value="Other">Other</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="log-time-given">Time given to patient</label>
+                  <input id="log-time-given" class="input" type="time">
+                </div>
+              </div>
+
+              <div id="logger-details-lab" class="detail-fields cols-3 logger-row-full">
+                <div class="field">
+                  <label for="log-lab-age">Age</label>
+                  <input id="log-lab-age" class="input" type="text" maxlength="20" placeholder="e.g. 29">
+                </div>
+                <div class="field">
+                  <label for="log-lab-sex">Sex</label>
+                  <select id="log-lab-sex" class="input select">
+                    <option value="">Select</option>
+                    <option value="Male">Male</option>
+                    <option value="Female">Female</option>
+                    <option value="Other">Other</option>
+                  </select>
+                </div>
+                <div class="field field-full">
+                  <div class="label-row">
+                    <label for="log-test-type">Type of test</label>
+                    <button type="button" class="link-btn" data-open-options="lab">Customise</button>
+                  </div>
+                  <input id="log-test-type" class="input" type="text" maxlength="100" placeholder="Pick below or type custom test">
+                  <div id="lab-quick-chips" class="quick-chips" role="group" aria-label="Laboratory test quick options"></div>
+                </div>
+              </div>
+
+              <div id="logger-details-hist" class="detail-fields logger-row-full" hidden>
+                <div class="field field-full">
+                  <label for="log-hist-no">Histology number</label>
+                  <input id="log-hist-no" class="input" type="text" maxlength="60" placeholder="e.g. H-2026-042">
+                </div>
+              </div>
+
+              <div id="logger-details-scan" class="detail-fields logger-row-full" hidden>
+                <div class="field">
+                  <label for="log-uss-code">USS code</label>
+                  <input id="log-uss-code" class="input" type="text" maxlength="60" placeholder="e.g. USS-031">
+                </div>
+                <div class="field field-full">
+                  <div class="label-row">
+                    <label for="log-scan-type">Type of scan</label>
+                    <button type="button" class="link-btn" data-open-options="scan">Customise</button>
+                  </div>
+                  <input id="log-scan-type" class="input" type="text" maxlength="100" placeholder="Pick below or type custom scan">
+                  <div id="scan-quick-chips" class="quick-chips" role="group" aria-label="Scan type quick options"></div>
+                </div>
+              </div>
+
+              <div class="logger-meta-row">
+                <div class="field">
+                  <label for="log-date">Date</label>
+                  <input id="log-date" class="input" name="date" type="date" required>
+                  <p class="field-error" data-error-for="date"></p>
+                </div>
+
+                <div class="field">
+                  <label for="log-status">Status</label>
+                  <select id="log-status" class="input select" name="status">
+                    <option value="Drafted" selected>Drafted</option>
+                    <option value="Reviewed">Reviewed</option>
+                    <option value="Signed">Signed</option>
+                    <option value="Printed">Printed</option>
+                  </select>
+                  <p class="field-error" data-error-for="status"></p>
+                </div>
+              </div>
+
+              <div class="field">
+                <div class="label-row">
+                  <label for="log-notes">Notes <span class="field-hint">(optional)</span></label>
+                  <span id="log-notes-count" class="char-count">0 / 500</span>
+                </div>
+                <textarea
+                  id="log-notes"
+                  class="input textarea"
+                  name="notes"
+                  maxlength="500"
+                  rows="2"
+                  placeholder="Key finding or follow-up reminder (no full names)"
+                ></textarea>
+                <p class="field-error" data-error-for="notes"></p>
+              </div>
+            </div>
+
+            <div class="logger-actions">
+              <span class="desktop-shortcut-hint">Tip: press Ctrl/Cmd + Enter to save quickly</span>
+              <button id="logger-submit" class="btn btn-primary btn-block" type="submit">Save Result</button>
+            </div>
+          </form>
+        </section>
+      </div>
+
+      <!-- Results Log Section -->
+      <section class="logs-section" aria-labelledby="logs-heading">
+        <div class="logs-header-row">
+          <h2 id="logs-heading">Results Log</h2>
+          <span id="logs-count-label" class="logs-count-label">0 entries</span>
+        </div>
+
+        <div class="logs-toolbar">
+          <div class="search-controls-row">
+            <div class="search-wrap">
+              <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+              </svg>
+              <input
+                id="search-input"
+                class="input search-input"
+                type="search"
+                inputmode="search"
+                enterkeyhint="search"
+                placeholder="Search case ID or notes..."
+                aria-label="Search results log by case ID or notes"
+              >
+              <button id="search-clear-btn" class="search-clear-btn" type="button" aria-label="Clear search" hidden>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                  <path d="M18 6 6 18M6 6l12 12"/>
+                </svg>
+              </button>
+            </div>
+
+            <!-- Mobile Filters button -->
+            <button id="open-filters-btn" class="btn btn-secondary filter-toggle-btn" type="button">
+              Filters
+              <span id="filter-active-badge" class="filter-badge" hidden>0</span>
+            </button>
+
+            <!-- Mobile overflow menu for CSV Export -->
+            <div class="overflow-wrap mobile-overflow-wrap">
+              <button
+                id="toolbar-overflow-btn"
+                class="icon-btn"
+                type="button"
+                aria-haspopup="menu"
+                aria-expanded="false"
+                aria-controls="toolbar-overflow-menu"
+                aria-label="More log actions"
+              >
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/>
+                </svg>
+              </button>
+              <div id="toolbar-overflow-menu" class="overflow-menu" role="menu" hidden>
+                <button id="mobile-export-csv" class="dropdown-item" type="button" role="menuitem">
+                  Export CSV
+                </button>
+                <button id="mobile-clear-filters" class="dropdown-item" type="button" role="menuitem">
+                  Clear Filters
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tablet/Desktop inline filters + visible Export CSV -->
+          <div class="desktop-filters">
+            <select id="filter-type" class="input select" aria-label="Filter by result type">
+              <option value="">All types</option>
+              <option value="Laboratory">Laboratory</option>
+              <option value="Upper GI">Upper GI</option>
+              <option value="Lower GI">Lower GI</option>
+              <option value="Histology">Histology</option>
+              <option value="Cytology">Cytology</option>
+              <option value="Scan">Scan</option>
+            </select>
+
+            <select id="filter-status" class="input select" aria-label="Filter by status">
+              <option value="">All statuses</option>
+              <option value="pending">Pending (Drafted/Reviewed)</option>
+              <option value="completed">Signed / Printed</option>
+              <option value="Drafted">Drafted</option>
+              <option value="Reviewed">Reviewed</option>
+              <option value="Signed">Signed</option>
+              <option value="Printed">Printed</option>
+            </select>
+
+            <select id="filter-date-preset" class="input select" aria-label="Filter by date range">
+              <option value="all">All dates</option>
+              <option value="today">Today</option>
+              <option value="week">This week</option>
+              <option value="specific">Specific date...</option>
+            </select>
+
+            <input id="filter-specific-date" class="input" type="date" aria-label="Specific date filter" hidden>
+
+            <button id="desktop-clear-filters" class="btn btn-ghost" type="button" hidden>Clear</button>
+            <button id="desktop-export-csv" class="btn btn-secondary" type="button">Export CSV</button>
+          </div>
+        </div>
+
+        <!-- States: Loading / Error / Empty -->
+        <div id="logs-loading" class="logs-state" hidden>
+          <p>Loading your clinical logs...</p>
+        </div>
+
+        <div id="logs-error" class="logs-state" role="alert" hidden>
+          <h3>Couldn’t load logs</h3>
+          <p id="logs-error-msg">Please check your connection and try again.</p>
+          <button id="logs-retry-btn" class="btn btn-secondary" type="button">Try Again</button>
+        </div>
+
+        <div id="logs-empty" class="logs-state" hidden>
+          <h3 id="logs-empty-title">No results logged yet</h3>
+          <p id="logs-empty-msg">Log your first case using initials or a lab number to start tracking your PPA work.</p>
+          <button id="logs-empty-action" class="btn btn-primary" type="button">Log your first result</button>
+        </div>
+
+        <!-- Mobile Stacked Cards (< 768px) -->
+        <div id="log-cards" class="log-cards" aria-label="Results list"></div>
+
+        <!-- Tablet / Desktop Table (>= 768px) -->
+        <div id="log-table-wrap" class="log-table-wrap" hidden>
+          <table class="log-table">
+            <thead>
+              <tr>
+                <th scope="col">Date</th>
+                <th scope="col">Case ID</th>
+                <th scope="col">Type</th>
+                <th scope="col">Status</th>
+                <th scope="col">Notes</th>
+                <th scope="col"><span class="sr-only">Actions</span></th>
+              </tr>
+            </thead>
+            <tbody id="log-table-body"></tbody>
+          </table>
+        </div>
+
+        <!-- Pagination -->
+        <nav id="pagination" class="pagination" aria-label="Results pagination" hidden>
+          <button id="page-prev" class="btn btn-secondary" type="button">Previous</button>
+          <span id="page-info" class="pagination-info">Page 1 of 1</span>
+          <button id="page-next" class="btn btn-secondary" type="button">Next</button>
+        </nav>
+      </section>
+
+      <!-- Shift Notes Section -->
+      <section class="card notes-card" aria-labelledby="notes-heading">
+        <div class="notes-header">
+          <h2 id="notes-heading">Shift Notes</h2>
+          <div class="notes-status-wrap">
+            <span id="notes-status" class="notes-status" aria-live="polite">Auto-saves as you type</span>
+            <button id="notes-retry-btn" class="link-btn" type="button" hidden>Retry</button>
+          </div>
+        </div>
+
+        <label for="shift-notes-input" class="sr-only">Shift notes</label>
+        <textarea
+          id="shift-notes-input"
+          class="input notes-textarea"
+          maxlength="20000"
+          placeholder="Jot down handover notes, pending samples, or supervisor reminders (avoid full patient names)..."
+        ></textarea>
+
+        <div class="notes-footer">
+          <span>Auto-saved 1.5s after typing stops and when you leave the field.</span>
+          <span id="notes-char-count" class="char-count">0 / 20,000</span>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Mobile Floating Action Button -->
+  <button id="fab-log-btn" class="fab" type="button" aria-label="Log a new result">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
+      <path d="M12 5v14M5 12h14"/>
+    </svg>
+    <span>Log result</span>
+  </button>
+
+  <footer class="site-footer">
+    PPA Tracker · Private clinical log — avoid full patient names; use initials or lab numbers only.
+  </footer>
+
+  <!-- Edit Service Dates Modal / Bottom Sheet -->
+  <div id="dates-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="dates-modal-title" hidden>
+    <div class="modal-dialog">
+      <div class="modal-handle" aria-hidden="true"></div>
+      <div class="modal-header">
+        <h2 id="dates-modal-title">Edit Service Dates</h2>
+        <button class="icon-btn" type="button" data-modal-close aria-label="Close modal">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M18 6 6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <form id="dates-form" class="modal-body" novalidate>
+        <div id="dates-alert" class="form-alert" role="alert" hidden></div>
+        <p class="field-hint">
+          All calculations use Africa/Lagos calendar dates. Dates must follow Start &lt; Resumption &le; End (POP).
+        </p>
+
+        <div class="field">
+          <label for="input-start-date">Start Date (Camp / Service Start)</label>
+          <input id="input-start-date" class="input" name="serviceStartDate" type="date" required>
+          <p class="field-error" data-error-for="serviceStartDate"></p>
+        </div>
+
+        <div class="field">
+          <label for="input-resumption-date">PPA Resumption Date</label>
+          <input id="input-resumption-date" class="input" name="resumptionDate" type="date" required>
+          <p class="field-error" data-error-for="resumptionDate"></p>
+        </div>
+
+        <div class="field">
+          <label for="input-end-date">End Date (POP)</label>
+          <input id="input-end-date" class="input" name="endDate" type="date" required>
+          <p class="field-error" data-error-for="endDate"></p>
+        </div>
+
+        <div class="modal-footer">
+          <button class="btn btn-secondary" type="button" data-modal-close>Cancel</button>
+          <button id="dates-submit" class="btn btn-primary" type="submit">Save Dates</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Mobile Filters Bottom Sheet -->
+  <div id="filters-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="filters-modal-title" hidden>
+    <div class="modal-dialog">
+      <div class="modal-handle" aria-hidden="true"></div>
+      <div class="modal-header">
+        <h2 id="filters-modal-title">Filter Logs</h2>
+        <button class="icon-btn" type="button" data-modal-close aria-label="Close filters">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M18 6 6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <form id="filters-sheet-form" class="modal-body" novalidate>
+        <div class="field">
+          <label for="sheet-filter-type">Result Type</label>
+          <select id="sheet-filter-type" class="input select" name="type">
+            <option value="">All types</option>
+            <option value="Laboratory">Laboratory</option>
+            <option value="Upper GI">Upper GI</option>
+            <option value="Lower GI">Lower GI</option>
+            <option value="Histology">Histology</option>
+            <option value="Cytology">Cytology</option>
+            <option value="Scan">Scan</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="sheet-filter-status">Status</label>
+          <select id="sheet-filter-status" class="input select" name="status">
+            <option value="">All statuses</option>
+            <option value="pending">Pending (Drafted/Reviewed)</option>
+            <option value="completed">Signed / Printed</option>
+            <option value="Drafted">Drafted</option>
+            <option value="Reviewed">Reviewed</option>
+            <option value="Signed">Signed</option>
+            <option value="Printed">Printed</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <span class="field-label">Date Range</span>
+          <div class="preset-pills" role="group" aria-label="Date preset">
+            <button type="button" class="type-choice" data-sheet-date="all" aria-pressed="true">All</button>
+            <button type="button" class="type-choice" data-sheet-date="today" aria-pressed="false">Today</button>
+            <button type="button" class="type-choice" data-sheet-date="week" aria-pressed="false">This Week</button>
+          </div>
+          <label for="sheet-filter-date" class="field-hint">Or pick a specific date</label>
+          <input id="sheet-filter-date" class="input" type="date" name="specificDate">
+        </div>
+
+        <div class="modal-footer">
+          <button id="filters-clear-btn" class="btn btn-secondary" type="button">Clear</button>
+          <button id="filters-apply-btn" class="btn btn-primary" type="submit">Apply Filters</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Edit Log Modal / Bottom Sheet -->
+  <div id="edit-log-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="edit-log-title" hidden>
+    <div class="modal-dialog">
+      <div class="modal-handle" aria-hidden="true"></div>
+      <div class="modal-header">
+        <h2 id="edit-log-title">Edit Result Log</h2>
+        <button class="icon-btn" type="button" data-modal-close aria-label="Close edit modal">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M18 6 6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <form id="edit-log-form" class="modal-body" novalidate>
+        <div id="edit-log-alert" class="form-alert" role="alert" hidden></div>
+
+        <div class="field">
+          <label for="edit-patient">Patient initials or case ID</label>
+          <input id="edit-patient" class="input" name="patientName" type="text" maxlength="80" required>
+          <p class="field-hint">Avoid full names. Use initials or your lab number.</p>
+          <p class="field-error" data-error-for="patientName"></p>
+        </div>
+
+        <div class="field">
+          <label for="edit-type">Result Type</label>
+          <select id="edit-type" class="input select" name="resultType" required>
+            <option value="Laboratory">Laboratory</option>
+            <option value="Upper GI">Upper GI</option>
+            <option value="Lower GI">Lower GI</option>
+            <option value="Histology">Histology</option>
+            <option value="Cytology">Cytology</option>
+            <option value="Scan">Scan</option>
+          </select>
+          <p class="field-error" data-error-for="resultType"></p>
+        </div>
+
+        <div id="edit-details-gi" class="detail-fields" hidden>
+          <div class="field">
+            <label for="edit-sn">S/N</label>
+            <input id="edit-sn" class="input" type="text" maxlength="40">
+          </div>
+          <div class="field">
+            <label for="edit-gi-age">Age</label>
+            <input id="edit-gi-age" class="input" type="text" maxlength="20">
+          </div>
+          <div class="field">
+            <label for="edit-gi-sex">Sex</label>
+            <select id="edit-gi-sex" class="input select">
+              <option value="">Select</option>
+              <option value="Male">Male</option>
+              <option value="Female">Female</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="edit-time-given">Time given to patient</label>
+            <input id="edit-time-given" class="input" type="time">
+          </div>
+        </div>
+
+        <div id="edit-details-lab" class="detail-fields" hidden>
+          <div class="field">
+            <label for="edit-lab-age">Age</label>
+            <input id="edit-lab-age" class="input" type="text" maxlength="20">
+          </div>
+          <div class="field">
+            <label for="edit-lab-sex">Sex</label>
+            <select id="edit-lab-sex" class="input select">
+              <option value="">Select</option>
+              <option value="Male">Male</option>
+              <option value="Female">Female</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div class="field field-full">
+            <label for="edit-test-type">Type of test</label>
+            <input id="edit-test-type" class="input" type="text" maxlength="100">
+          </div>
+        </div>
+
+        <div id="edit-details-hist" class="detail-fields" hidden>
+          <div class="field field-full">
+            <label for="edit-hist-no">Histology number</label>
+            <input id="edit-hist-no" class="input" type="text" maxlength="60">
+          </div>
+        </div>
+
+        <div id="edit-details-scan" class="detail-fields" hidden>
+          <div class="field">
+            <label for="edit-uss-code">USS code</label>
+            <input id="edit-uss-code" class="input" type="text" maxlength="60">
+          </div>
+          <div class="field">
+            <label for="edit-scan-type">Type of scan</label>
+            <input id="edit-scan-type" class="input" type="text" maxlength="100">
+          </div>
+        </div>
+
+        <div class="logger-meta-row">
+          <div class="field">
+            <label for="edit-date">Date</label>
+            <input id="edit-date" class="input" name="date" type="date" required>
+            <p class="field-error" data-error-for="date"></p>
+          </div>
+
+          <div class="field">
+            <label for="edit-status">Status</label>
+            <select id="edit-status" class="input select" name="status">
+              <option value="Drafted">Drafted</option>
+              <option value="Reviewed">Reviewed</option>
+              <option value="Signed">Signed</option>
+              <option value="Printed">Printed</option>
+            </select>
+            <p class="field-error" data-error-for="status"></p>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="edit-notes">Notes <span class="field-hint">(optional)</span></label>
+          <textarea id="edit-notes" class="input textarea" name="notes" maxlength="500" rows="3"></textarea>
+          <p class="field-error" data-error-for="notes"></p>
+        </div>
+
+        <div class="modal-footer">
+          <button class="btn btn-secondary" type="button" data-modal-close>Cancel</button>
+          <button id="edit-log-submit" class="btn btn-primary" type="submit">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Customise Lab & Scan Options Modal / Bottom Sheet -->
+  <div id="options-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="options-modal-title" hidden>
+    <div class="modal-dialog">
+      <div class="modal-handle" aria-hidden="true"></div>
+      <div class="modal-header">
+        <h2 id="options-modal-title">Customise Options</h2>
+        <button class="icon-btn" type="button" data-modal-close aria-label="Close customise options">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M18 6 6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <div id="options-alert" class="form-alert" role="alert" hidden></div>
+
+        <div class="auth-tabs" role="tablist" aria-label="Option list category">
+          <button id="opt-tab-lab" class="auth-tab" type="button" role="tab" aria-selected="true" aria-controls="opt-panel-lab">
+            Laboratory Tests
+          </button>
+          <button id="opt-tab-scan" class="auth-tab" type="button" role="tab" aria-selected="false" aria-controls="opt-panel-scan">
+            Scan Types
+          </button>
+        </div>
+
+        <div id="opt-panel-lab" role="tabpanel" aria-labelledby="opt-tab-lab" class="stack">
+          <div class="option-add-row">
+            <input id="opt-lab-input" class="input" type="text" maxlength="80" placeholder="Add test (e.g. HVS MCS, Lipid Profile)">
+            <button id="opt-lab-add" class="btn btn-secondary" type="button">Add</button>
+          </div>
+          <div id="opt-lab-list" class="option-chips-editor" aria-label="Saved laboratory test options"></div>
+        </div>
+
+        <div id="opt-panel-scan" role="tabpanel" aria-labelledby="opt-tab-scan" class="stack" hidden>
+          <div class="option-add-row">
+            <input id="opt-scan-input" class="input" type="text" maxlength="80" placeholder="Add scan (e.g. Doppler, KUB Ultrasound)">
+            <button id="opt-scan-add" class="btn btn-secondary" type="button">Add</button>
+          </div>
+          <div id="opt-scan-list" class="option-chips-editor" aria-label="Saved scan type options"></div>
+        </div>
+
+        <p class="field-hint">
+          Up to 60 options per list. Changes are saved to your account and appear as quick-tap chips when logging.
+        </p>
+
+        <div class="modal-footer">
+          <button id="options-reset-btn" class="btn btn-ghost" type="button">Reset Defaults</button>
+          <button class="btn btn-secondary" type="button" data-modal-close>Cancel</button>
+          <button id="options-save-btn" class="btn btn-primary" type="button">Save Options</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings & Account Deletion Modal / Bottom Sheet -->
+  <div id="settings-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="settings-modal-title" hidden>
+    <div class="modal-dialog">
+      <div class="modal-handle" aria-hidden="true"></div>
+      <div class="modal-header">
+        <h2 id="settings-modal-title">Settings</h2>
+        <button class="icon-btn" type="button" data-modal-close aria-label="Close settings">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M18 6 6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <div class="settings-info">
+          <strong id="settings-user-name">—</strong>
+          <span id="settings-user-email">—</span>
+          <span id="settings-user-ppa">—</span>
+        </div>
+
+        <div class="settings-shortcuts">
+          <button id="settings-edit-dates" class="btn btn-secondary btn-block" type="button">Edit Service Dates</button>
+          <button id="settings-customise-options" class="btn btn-secondary btn-block" type="button">Customise Lab &amp; Scan Options</button>
+        </div>
+
+        <p class="field-hint">
+          Privacy: Avoid full patient names. Use initials or your lab case number only. All records are strictly scoped to your account.
+        </p>
+
+        <div class="danger-zone">
+          <h3>Delete my account and all data</h3>
+          <p>
+            This permanently deletes your profile, service dates, shift notes, and every clinical log entry. This action cannot be undone.
+          </p>
+          <div class="field">
+            <label for="delete-confirm-input">Type <strong>DELETE</strong> to confirm</label>
+            <input id="delete-confirm-input" class="input" type="text" autocomplete="off" placeholder="DELETE">
+          </div>
+          <div id="delete-account-alert" class="form-alert" role="alert" hidden></div>
+          <button id="delete-account-btn" class="btn btn-danger btn-block" type="button" disabled>
+            Delete my account and all data
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/ui.js"></script>
+  <script src="/js/logs.js"></script>
+  <script src="/js/notes.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>

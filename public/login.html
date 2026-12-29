@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#CBE6FA">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="/icons/icon.svg">
+  <title>Sign In — PPA Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body>
+    <a class="skip-link" href="#auth-main">Skip to form</a>
+
+    <main id="auth-main" class="auth-page">
+      <section class="card auth-card" aria-labelledby="auth-heading">
+        <header class="auth-header">
+          <span class="auth-logo" aria-hidden="true">P</span>
+          <h1 id="auth-heading" class="auth-title">PPA Tracker</h1>
+          <p class="auth-subtitle">Your private daily clinical report log and NYSC service countdown.</p>
+        </header>
+
+        <div class="auth-tabs" role="tablist" aria-label="Authentication mode">
+          <button id="tab-login" class="auth-tab" type="button" role="tab" aria-selected="true"
+            aria-controls="login-form">
+            Sign In
+          </button>
+          <button id="tab-signup" class="auth-tab" type="button" role="tab" aria-selected="false"
+            aria-controls="signup-form">
+            Create Account
+          </button>
+        </div>
+
+        <!-- Login Form -->
+        <form id="login-form" class="auth-form" role="tabpanel" aria-labelledby="tab-login" novalidate>
+          <div id="login-alert" class="form-alert" role="alert" hidden></div>
+
+          <div class="field">
+            <label for="login-email">Email</label>
+            <input id="login-email" class="input" name="email" type="email" autocomplete="email" inputmode="email"
+              enterkeyhint="next" required>
+            <p class="field-error" data-error-for="email"></p>
+          </div>
+
+          <div class="field">
+            <label for="login-password">Password</label>
+            <div class="password-wrap">
+              <input id="login-password" class="input" name="password" type="password" autocomplete="current-password"
+                enterkeyhint="done" required>
+              <button class="password-toggle" type="button" data-toggle-password="login-password"
+                aria-label="Show password">
+                Show
+              </button>
+            </div>
+            <p class="field-error" data-error-for="password"></p>
+          </div>
+
+          <label class="checkbox-row" for="login-remember">
+            <input id="login-remember" name="rememberMe" type="checkbox">
+            <span>Remember me for 30 days</span>
+          </label>
+
+          <button id="login-submit" class="btn btn-primary btn-block" type="submit">Sign In</button>
+        </form>
+
+        <!-- Sign Up Form -->
+        <form id="signup-form" class="auth-form" role="tabpanel" aria-labelledby="tab-signup" novalidate hidden>
+          <div id="signup-alert" class="form-alert" role="alert" hidden></div>
+
+          <div class="field">
+            <label for="signup-name">Full Name</label>
+            <input id="signup-name" class="input" name="name" type="text" autocomplete="name" enterkeyhint="next"
+              maxlength="100" required>
+            <p class="field-error" data-error-for="name"></p>
+          </div>
+
+          <div class="field">
+            <label for="signup-email">Email</label>
+            <input id="signup-email" class="input" name="email" type="email" autocomplete="email" inputmode="email"
+              enterkeyhint="next" required>
+            <p class="field-error" data-error-for="email"></p>
+          </div>
+
+          <div class="field">
+            <label for="signup-password">Password</label>
+            <div class="password-wrap">
+              <input id="signup-password" class="input" name="password" type="password" autocomplete="new-password"
+                enterkeyhint="next" minlength="8" required>
+              <button class="password-toggle" type="button" data-toggle-password="signup-password"
+                aria-label="Show password">
+                Show
+              </button>
+            </div>
+            <div id="strength-meter" class="strength-meter" data-level="0" aria-live="polite">
+              <div class="strength-bars" aria-hidden="true">
+                <span></span><span></span><span></span><span></span>
+              </div>
+              <span id="strength-label" class="strength-label">Min 8 characters</span>
+            </div>
+            <p class="field-error" data-error-for="password"></p>
+          </div>
+
+          <div class="field">
+            <label for="signup-ppa">PPA Name <span class="field-hint">(optional)</span></label>
+            <input id="signup-ppa" class="input" name="ppaName" type="text" autocomplete="organization"
+              enterkeyhint="done" maxlength="120" placeholder="e.g. General Hospital Lab">
+            <p class="field-error" data-error-for="ppaName"></p>
+          </div>
+
+          <label class="checkbox-row" for="signup-remember">
+            <input id="signup-remember" name="rememberMe" type="checkbox">
+            <span>Keep me signed in for 30 days</span>
+          </label>
+
+          <button id="signup-submit" class="btn btn-primary btn-block" type="submit">Create Account</button>
+        </form>
+
+        <p class="auth-privacy-note">
+          Privacy first: avoid full patient names. Use initials or your lab case number only. Your logs are private to
+          your account.
+        </p>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      PPA Tracker · Private clinical log — avoid full patient names; use initials or lab numbers only.
+    </footer>
+
+    <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+
+    <script src="/js/api.js"></script>
+    <script src="/js/ui.js"></script>
+    <script src="/js/auth.js"></script>
+</body>
+
+</html>
